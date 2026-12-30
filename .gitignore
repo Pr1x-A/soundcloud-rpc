@@ -1,0 +1,3 @@
+host/target/
+*.log
+config.json

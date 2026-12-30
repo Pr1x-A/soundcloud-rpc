@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "SoundCloud → Discord RPC Bridge",
+  "version": "1.0.0",
+  "description": "Передаёт текущий трек SoundCloud в companion-приложение для отображения в Discord Rich Presence.",
+  "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwyra/xP9Rbl0o4izFsd151POdqBgiVgNW9jluarWbOIke9zArHybFg7E6KcRG3pjHqzzCj18zCRelaOnACSz4+YrhSHXhCH0T2ky04+q1WgsbfO62P87gOYCqei2vrlNOuuUqu5DjzQIR718UmrJ3Ls0KbuVW3slewdtMoUBwx7L1XaL6P3AMGChyxG57SeIhigC7YlHAXVdOpAOfezzNfiO1+gxmGNFz8JgMVyRZSKUN0PsEDoF9kiAF84SbFKGZre0jGLfsPMQVAP57pYIa+nZWEjUWWps9TmvYxjRh5pCxox2uFMHPsdILuIEG3r3KiytXhhAeLlK+A0+FVMODwIDAQAB",
+  "permissions": ["nativeMessaging"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://soundcloud.com/*", "https://*.soundcloud.com/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://soundcloud.com/*", "https://*.soundcloud.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "SoundCloud → Discord RPC",
+    "default_popup": "popup.html"
+  }
+}

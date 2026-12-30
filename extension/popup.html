@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>SoundCloud → Discord RPC</title>
+  <style>
+    body { width: 330px; margin: 0; background: #141414; color: #ececec; font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+    .wrap { padding: 14px 16px 12px; }
+    h1 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+    .status { padding: 8px 10px; border-radius: 6px; background: #222; border-left: 3px solid #777; margin-bottom: 10px; }
+    .status.ok { border-left-color: #3ba55d; }
+    .status.warn { border-left-color: #faa61a; }
+    .status.err { border-left-color: #ed4245; }
+    .status.idle { border-left-color: #5865f2; }
+    .detail { margin-top: 5px; color: #b5b5b5; font-size: 12px; word-break: break-word; }
+    .track { display: flex; gap: 10px; align-items: center; padding: 8px; background: #1d1d1d; border-radius: 6px; margin-bottom: 10px; }
+    .track img { width: 44px; height: 44px; border-radius: 4px; object-fit: cover; background: #333; flex: none; }
+    .track .meta { min-width: 0; }
+    .track .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track .a { color: #b5b5b5; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track .p { color: #8a8a8a; font-size: 11px; }
+    button { width: 100%; padding: 7px 10px; border: 0; border-radius: 6px; background: #5865f2; color: #fff; font: inherit; cursor: pointer; }
+    button:hover { background: #4752c4; }
+    .hint { margin-top: 10px; color: #8d8d8d; font-size: 11px; line-height: 1.4; word-break: break-word; }
+    code { color: #c9c9c9; font-family: Consolas, monospace; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>SoundCloud → Discord RPC</h1>
+    <div id="status" class="status idle">Проверка…</div>
+    <div id="track" class="track" hidden>
+      <img id="art" alt="" hidden>
+      <div class="meta">
+        <div id="title" class="t"></div>
+        <div id="artist" class="a"></div>
+        <div id="playstate" class="p"></div>
+      </div>
+    </div>
+    <button id="retry" type="button">Переподключить companion</button>
+    <div class="hint">
+      Работает со встроенным Discord-приложением; свой Client ID и настройки можно задать в <code>%LOCALAPPDATA%\SoundCloudDiscordRPC\config.json</code>.<br>
+      Companion должен быть установлен: <code>soundcloud-rpc.exe --install</code>.
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
