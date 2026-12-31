@@ -290,4 +290,11 @@ mod tests {
         assert_eq!(a["details"], "Я не буду спать");
         assert_eq!(a["state"], "Автоспорт");
     }
+
+    #[test]
+    fn splits_reversed_title_and_artist() {
+        let a = build_activity(&state("orbitron - duster", "ivn"), &cfg(), now_ms(), true).unwrap();
+        assert_eq!(a["details"], "orbitron");
+        assert_eq!(a["state"], "duster");
+    }
 }

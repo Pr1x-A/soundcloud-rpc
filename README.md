@@ -25,7 +25,7 @@ The extension reads the player state from SoundCloud and sends it to the compani
 
 ### Track title parsing
 
-Uploaders often put both the artist and the track name in a single SoundCloud title. The companion splits titles in the `Artist - Track` format and shows the track and the artist separately.
+Uploaders often put both the artist and the track name in a single SoundCloud title. The companion splits titles in the `Artist - Track` format and shows the track and the artist separately. It also recognizes the reverse `Track - Artist` order when the uploader name or a known artist makes the order clear.
 
 Example:
 
@@ -50,7 +50,7 @@ Title parsing first looks for separator candidates with simple rules, then a sma
 3. Open `chrome://extensions` (or `edge://extensions`), enable Developer mode, click "Load unpacked" and select the `extension` folder from the install folder.
 4. Restart the browser, start Discord and play a track on SoundCloud.
 
-The install folder can be opened with the "Open folder" button in the setup window. If you prefer the standalone files, download `soundcloud-rpc.exe`, run `.\soundcloud-rpc.exe --install` in PowerShell and load the extension from `soundcloud-rpc-extension-v1.1.0.zip`.
+The install folder can be opened with the "Open folder" button in the setup window. If you prefer the standalone files, download `soundcloud-rpc.exe`, run `.\soundcloud-rpc.exe --install` in PowerShell and load the extension from `soundcloud-rpc-extension-v1.1.1.zip`.
 
 The extension ID is fixed by the `key` field in `extension/manifest.json` (`gbbbfhhkckcooibnhkliankhikholbib`) and matches `allowed_origins` in the host manifest.
 
@@ -157,7 +157,7 @@ cargo test
 
 ### Разбор названий треков
 
-Загрузчики часто пишут исполнителя и название трека в одну строку. Companion разделяет названия вида `Исполнитель - Трек` и показывает трек и исполнителя отдельно.
+Загрузчики часто пишут исполнителя и название трека в одну строку. Companion разделяет названия вида `Исполнитель - Трек` и показывает трек и исполнителя отдельно. Обратный порядок `Трек - Исполнитель` тоже распознается, если сторону подсказывает имя загрузчика или известный исполнитель.
 
 Пример:
 
@@ -182,7 +182,7 @@ Discord:
 3. Откройте `chrome://extensions` (или `edge://extensions`), включите режим разработчика, нажмите "Загрузить распакованное расширение" и выберите папку `extension` из папки установки.
 4. Перезапустите браузер, запустите Discord и включите трек на SoundCloud.
 
-Папку установки можно открыть кнопкой `Open folder` в окне установщика. Если удобнее использовать отдельные файлы, скачайте `soundcloud-rpc.exe`, выполните `.\soundcloud-rpc.exe --install` в PowerShell и загрузите расширение из `soundcloud-rpc-extension-v1.1.0.zip`.
+Папку установки можно открыть кнопкой `Open folder` в окне установщика. Если удобнее использовать отдельные файлы, скачайте `soundcloud-rpc.exe`, выполните `.\soundcloud-rpc.exe --install` в PowerShell и загрузите расширение из `soundcloud-rpc-extension-v1.1.1.zip`.
 
 ID расширения зафиксирован полем `key` в `extension/manifest.json` (`gbbbfhhkckcooibnhkliankhikholbib`) и совпадает с `allowed_origins` в манифесте хоста.
 

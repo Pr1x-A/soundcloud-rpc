@@ -6,8 +6,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Installer for the SoundCloud Discord RPC companion")]
 [assembly: AssemblyProduct("SoundCloud Discord RPC")]
 [assembly: AssemblyCompany("Pr1x-A")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 
 namespace SoundCloudRpcSetup
 {

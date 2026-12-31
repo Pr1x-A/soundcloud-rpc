@@ -28,6 +28,31 @@ const RIGHT_KW: [&str; 16] = [
     "bootleg", "edit", "feat", "slowed", "sped", "nightcore", "bass boosted",
 ];
 
+// Исполнители, по которым можно понять обратный порядок «Трек - Исполнитель».
+// Список намеренно небольшой: он используется только как подсказка, когда
+// загрузчик не совпадает ни с одной из частей названия.
+const KNOWN_ARTISTS: &[&str] = &[
+    "Duster", "Sweet Trip", "Slowdive", "My Bloody Valentine", "Radiohead", "Nirvana", "Queen",
+    "Metallica", "Rammstein", "Muse", "Linkin Park", "System of a Down", "Imagine Dragons",
+    "Twenty One Pilots", "Panic! At The Disco", "Fall Out Boy", "Green Day", "Paramore",
+    "The Strokes", "Interpol", "Arctic Monkeys", "Tame Impala", "Mac DeMarco", "The Neighbourhood",
+    "Cigarettes After Sex", "Mitski", "Alex G", "Elliott Smith", "Car Seat Headrest",
+    "Title Fight", "Basement", "Superheaven", "Fleshwater", "Julie", "Wisp", "Quannnic",
+    "Glare", "Trauma Ray", "Deftones", "Korn", "Slipknot", "Placebo", "Joy Division",
+    "New Order", "The Cure", "Depeche Mode", "The Smiths", "Pink Floyd", "Led Zeppelin",
+    "The Doors", "The Rolling Stones", "Oasis", "Blur", "The Verve", "Pulp", "Suede",
+    "Aphex Twin", "Boards of Canada", "Massive Attack", "Portishead", "Björk",
+    "Lana Del Rey", "Frank Ocean", "Tyler, The Creator", "Kendrick Lamar", "Kanye West",
+    "Travis Scott", "Playboi Carti", "The Weeknd", "Billie Eilish", "Daft Punk",
+    "AC / DC", "Guns N' Roses", "A$AP Rocky", "21 Savage", "XXXTENTACION",
+    "Кино", "Сплин", "Земфира", "Мумий Тролль", "Би-2", "Ленинград", "Король и Шут",
+    "Агата Кристи", "Наутилус Помпилиус", "Сектор Газа", "Ария", "ДДТ", "Аквариум",
+    "Молчат Дома", "Где Фантом?", "Автоспорт", "Тима Белорусских", "Скриптонит",
+    "MiyaGi & Andy Panda", "Пошлая Молли", "Каспийский Груз", "Нервы", "ЛСП", "МУККА",
+    "три дня дождя", "Джизус", "Zivert", "ANIVAR", "Bones", "Eminem", "Soda Luv", "Корж",
+    "Arcane", "IC3PEAK", "FACE", "Oxxxymiron", "Noize MC", "The Kid LAROI", "Juice WRLD",
+];
+
 // --- Веса, экспортированные tools/train_title_split_nn.mjs ---
 const W1: [[f32; 12]; 6] = [
     [-1.618406, 0.807412, 1.642313, -0.616538, 0.058390, 0.907762, -0.220882, -0.350651, 1.989423, -0.190852, -0.498546, 1.603905],
@@ -184,14 +209,69 @@ fn predict(f: &[f32; 12]) -> f32 {
 /// Если в названии уверенно распознана пара «Исполнитель - Название»,
 /// возвращает (исполнитель, название), иначе None.
 pub fn split_artist_title(title: &str, uploader: &str) -> Option<(String, String)> {
-    let mut best: Option<(f32, Candidate)> = None;
+    let mut best: Option<(f32, String, String)> = None;
     for c in find_candidates(title) {
-        let p = predict(&features(&c, uploader));
-        if p >= 0.5 && best.as_ref().map(|(bp, _)| p > *bp).unwrap_or(true) {
-            best = Some((p, c));
+        let (artist, track) = if should_swap_orientation(&c.left, &c.right, uploader) {
+            (c.right.clone(), c.left.clone())
+        } else {
+            (c.left.clone(), c.right.clone())
+        };
+        // Сеть обучена на порядке «Исполнитель - Название», поэтому проверяем
+        // разделитель уже в правильной ориентации.
+        let oriented = Candidate {
+            left: artist.clone(),
+            right: track.clone(),
+            strength: c.strength,
+            spaced: c.spaced,
+        };
+        let p = predict(&features(&oriented, uploader));
+        if p >= 0.5 && best.as_ref().map(|(bp, _, _)| p > *bp).unwrap_or(true) {
+            best = Some((p, artist, track));
         }
     }
-    best.map(|(_, c)| (c.left, c.right))
+    best.map(|(_, artist, track)| (artist, track))
+}
+
+fn normalize_name(s: &str) -> String {
+    let mut out = String::new();
+    let mut pending_space = false;
+    for ch in s.chars() {
+        if ch.is_alphanumeric() {
+            if pending_space && !out.is_empty() {
+                out.push(' ');
+            }
+            for lower in ch.to_lowercase() {
+                out.push(lower);
+            }
+            pending_space = false;
+        } else {
+            pending_space = true;
+        }
+    }
+    out
+}
+
+fn is_known_artist(s: &str) -> bool {
+    let name = normalize_name(s);
+    !name.is_empty()
+        && KNOWN_ARTISTS
+            .iter()
+            .any(|artist| normalize_name(artist) == name)
+}
+
+/// Обычно исполнитель стоит слева. Но загрузчики иногда пишут
+/// «Трек - Исполнитель»; тогда сторону подсказывает ник загрузчика
+/// или список известных исполнителей.
+fn should_swap_orientation(left: &str, right: &str, uploader: &str) -> bool {
+    let sim_left = similarity(left, uploader);
+    let sim_right = similarity(right, uploader);
+    if sim_right >= 0.5 && sim_right > sim_left {
+        true
+    } else if sim_left >= 0.5 && sim_left > sim_right {
+        false
+    } else {
+        is_known_artist(right) && !is_known_artist(left)
+    }
 }
 
 #[cfg(test)]
@@ -251,6 +331,34 @@ mod tests {
         assert_eq!(
             split("Artist - Title (Prod. by Noxi)", "Artist"),
             Some(("Artist".into(), "Title (Prod. by Noxi)".into()))
+        );
+    }
+
+    #[test]
+    fn handles_reversed_title_and_artist() {
+        assert_eq!(
+            split("orbitron - duster", "ivn"),
+            Some(("duster".into(), "orbitron".into()))
+        );
+        assert_eq!(
+            split("Orbitron - Duster", "Duster Official"),
+            Some(("Duster".into(), "Orbitron".into()))
+        );
+        assert_eq!(
+            split("Duster - Orbitron", "ivn"),
+            Some(("Duster".into(), "Orbitron".into()))
+        );
+    }
+
+    #[test]
+    fn keeps_readme_examples() {
+        assert_eq!(
+            split("The Beatles - And I Love Her", "ECORADIOCHILE"),
+            Some(("The Beatles".into(), "And I Love Her".into()))
+        );
+        assert_eq!(
+            split("Дайте танк (!) - утро", "dsh.dv"),
+            Some(("Дайте танк (!)".into(), "утро".into()))
         );
     }
 }
