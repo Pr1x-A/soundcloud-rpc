@@ -33,7 +33,7 @@ namespace SoundCloudRpcSetup
 
         public SetupForm()
         {
-            Text = "SoundCloud Discord RPC Setup";
+            Text = "SoundCloud Discord RPC Setup " + InstallerCore.Version;
             Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
             ClientSize = new Size(600, 446);
             FormBorderStyle = FormBorderStyle.FixedSingle;

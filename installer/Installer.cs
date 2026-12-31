@@ -17,6 +17,7 @@ namespace SoundCloudRpcSetup
 
     internal static class InstallerCore
     {
+        public const string Version = "1.1.0";
         public const string HostName = "com.soundcloud.discord_rpc";
         public const string ExtensionId = "gbbbfhhkckcooibnhkliankhikholbib";
         public const string HostFileName = "soundcloud-rpc.exe";

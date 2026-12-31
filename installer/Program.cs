@@ -6,14 +6,14 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Installer for the SoundCloud Discord RPC companion")]
 [assembly: AssemblyProduct("SoundCloud Discord RPC")]
 [assembly: AssemblyCompany("Pr1x-A")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace SoundCloudRpcSetup
 {
     internal static class Program
     {
-        private const string SetupTitle = "SoundCloud Discord RPC Setup";
+        private const string SetupTitle = "SoundCloud Discord RPC Setup " + InstallerCore.Version;
 
         [STAThread]
         private static int Main(string[] args)
