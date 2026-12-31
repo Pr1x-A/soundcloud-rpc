@@ -33,7 +33,7 @@ namespace SoundCloudRpcSetup
 
         public SetupForm()
         {
-            Text = T("SoundCloud Discord RPC Setup", "Установка SoundCloud Discord RPC");
+            Text = "SoundCloud Discord RPC Setup";
             Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
             ClientSize = new Size(600, 446);
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -64,9 +64,7 @@ namespace SoundCloudRpcSetup
             titleLabel.TextAlign = ContentAlignment.MiddleLeft;
 
             Label subtitleLabel = new Label();
-            subtitleLabel.Text = T(
-                "Companion app and browser extension setup",
-                "Установка companion-приложения и расширения для браузера");
+            subtitleLabel.Text = "Companion app and browser extension setup";
             subtitleLabel.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
             subtitleLabel.ForeColor = Muted;
             subtitleLabel.BackColor = Color.Transparent;
@@ -77,7 +75,7 @@ namespace SoundCloudRpcSetup
             header.Controls.Add(subtitleLabel);
 
             Label locationLabel = new Label();
-            locationLabel.Text = T("Install location", "Папка установки");
+            locationLabel.Text = "Install location";
             locationLabel.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
             locationLabel.ForeColor = Muted;
             locationLabel.Location = new Point(28, 110);
@@ -95,9 +93,7 @@ namespace SoundCloudRpcSetup
             locationValue.Size = new Size(544, 28);
 
             extractCheck = new CheckBox();
-            extractCheck.Text = T(
-                "Also extract the browser extension to the install folder",
-                "Также распаковать расширение для браузера в папку установки");
+            extractCheck.Text = "Also extract the browser extension to the install folder";
             extractCheck.AutoSize = true;
             extractCheck.Checked = true;
             extractCheck.ForeColor = Ink;
@@ -105,7 +101,7 @@ namespace SoundCloudRpcSetup
             extractCheck.CheckedChanged += delegate { UpdateStepsText(); };
 
             stepsGroup = new GroupBox();
-            stepsGroup.Text = T("After installation", "После установки");
+            stepsGroup.Text = "After installation";
             stepsGroup.ForeColor = Ink;
             stepsGroup.Location = new Point(28, 206);
             stepsGroup.Size = new Size(544, 120);
@@ -118,7 +114,7 @@ namespace SoundCloudRpcSetup
             stepsGroup.Controls.Add(stepsLabel);
 
             statusLabel = new Label();
-            statusLabel.Text = T("Ready to install.", "Готово к установке.");
+            statusLabel.Text = "Ready to install.";
             statusLabel.ForeColor = Muted;
             statusLabel.Location = new Point(28, 338);
             statusLabel.Size = new Size(544, 20);
@@ -136,28 +132,28 @@ namespace SoundCloudRpcSetup
             separator.Size = new Size(600, 1);
 
             openFolderButton = new Button();
-            openFolderButton.Text = T("Open folder", "Открыть папку");
+            openFolderButton.Text = "Open folder";
             openFolderButton.FlatStyle = FlatStyle.System;
             openFolderButton.Location = new Point(20, 400);
             openFolderButton.Size = new Size(112, 30);
             openFolderButton.Click += delegate { OpenInstallFolder(); };
 
             uninstallButton = new Button();
-            uninstallButton.Text = T("Uninstall", "Удалить");
+            uninstallButton.Text = "Uninstall";
             uninstallButton.FlatStyle = FlatStyle.System;
             uninstallButton.Location = new Point(244, 400);
             uninstallButton.Size = new Size(100, 30);
             uninstallButton.Click += delegate { StartUninstall(); };
 
             installButton = new Button();
-            installButton.Text = T("Install", "Установить");
+            installButton.Text = "Install";
             installButton.FlatStyle = FlatStyle.System;
             installButton.Location = new Point(354, 400);
             installButton.Size = new Size(122, 30);
             installButton.Click += delegate { StartInstall(); };
 
             closeButton = new Button();
-            closeButton.Text = T("Close", "Закрыть");
+            closeButton.Text = "Close";
             closeButton.FlatStyle = FlatStyle.System;
             closeButton.Location = new Point(486, 400);
             closeButton.Size = new Size(90, 30);
@@ -181,11 +177,6 @@ namespace SoundCloudRpcSetup
 
             UpdateStepsText();
             UpdateButtons();
-        }
-
-        private static string T(string english, string russian)
-        {
-            return Texts.L(english, russian);
         }
 
         private void HeaderPaint(object sender, PaintEventArgs e)
@@ -241,23 +232,17 @@ namespace SoundCloudRpcSetup
         {
             if (extractCheck.Checked)
             {
-                stepsLabel.Text = T(
+                stepsLabel.Text =
                     "1. Open chrome://extensions (or edge://extensions) and enable Developer mode.\r\n"
                         + "2. Click \"Load unpacked\" and select the extension folder from the install folder.\r\n"
-                        + "3. Restart the browser and keep Discord running.",
-                    "1. Откройте chrome://extensions (или edge://extensions) и включите режим разработчика.\r\n"
-                        + "2. Нажмите \"Загрузить распакованное расширение\" и выберите папку extension в папке установки.\r\n"
-                        + "3. Перезапустите браузер, Discord должен быть запущен.");
+                        + "3. Restart the browser and keep Discord running.";
             }
             else
             {
-                stepsLabel.Text = T(
+                stepsLabel.Text =
                     "1. Open chrome://extensions (or edge://extensions) and enable Developer mode.\r\n"
                         + "2. Download the extension zip from the release, unzip it and click \"Load unpacked\".\r\n"
-                        + "3. Restart the browser and keep Discord running.",
-                    "1. Откройте chrome://extensions (или edge://extensions) и включите режим разработчика.\r\n"
-                        + "2. Скачайте архив расширения из релиза, распакуйте и нажмите \"Загрузить распакованное\".\r\n"
-                        + "3. Перезапустите браузер, Discord должен быть запущен.");
+                        + "3. Restart the browser and keep Discord running.";
             }
         }
 
@@ -265,9 +250,7 @@ namespace SoundCloudRpcSetup
         {
             bool installed = InstallerCore.IsInstalled();
             installButton.Enabled = !busy;
-            installButton.Text = installed
-                ? T("Reinstall", "Переустановить")
-                : T("Install", "Установить");
+            installButton.Text = installed ? "Reinstall" : "Install";
             uninstallButton.Enabled = !busy && installed;
             closeButton.Enabled = !busy;
             openFolderButton.Enabled = !busy && Directory.Exists(InstallerCore.InstallDir);
@@ -299,7 +282,7 @@ namespace SoundCloudRpcSetup
                 return;
             }
             bool extract = extractCheck.Checked;
-            SetBusy(true, T("Installing...", "Установка..."));
+            SetBusy(true, "Installing...");
             Thread thread = new Thread(delegate()
             {
                 Exception error = null;
@@ -319,14 +302,14 @@ namespace SoundCloudRpcSetup
 
         private void FinishInstall(Exception error)
         {
-            SetBusy(false, T("Installing...", "Установка..."));
+            SetBusy(false, "Installing...");
             if (error != null)
             {
                 progress.Value = 0;
                 statusLabel.ForeColor = Failure;
-                statusLabel.Text = T("Installation failed.", "Ошибка установки.");
+                statusLabel.Text = "Installation failed.";
                 UpdateButtons();
-                MessageBox.Show(this, error.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiDialog.ShowError(this, Text + " - Error", error.Message);
                 return;
             }
 
@@ -334,31 +317,28 @@ namespace SoundCloudRpcSetup
             statusLabel.ForeColor = Success;
             bool extensionReady = File.Exists(Path.Combine(InstallerCore.ExtensionDir, "manifest.json"));
             statusLabel.Text = extensionReady
-                ? T("Installed. The browser extension is ready to load.", "Установлено. Расширение готово к загрузке.")
-                : T("Companion installed.", "Companion установлен.");
+                ? "Installed. The browser extension is ready to load."
+                : "Companion installed.";
             UpdateButtons();
             UpdateStepsText();
 
             string message;
             if (extensionReady)
             {
-                message = T(
-                    "Installation complete.\n\nThe companion is installed for the current user. The browser extension was extracted to the extension folder (use \"Open folder\" to open the install folder).\n\n"
+                message =
+                    "Installation complete.\n\n"
+                        + "The companion is installed for the current user. The browser extension was extracted to the extension folder (use \"Open folder\" to open the install folder).\n\n"
                         + "1. Open chrome://extensions and enable Developer mode.\n"
                         + "2. Click \"Load unpacked\" and select the extension folder.\n"
-                        + "3. Restart the browser and keep Discord running.",
-                    "Установка завершена.\n\nCompanion установлен для текущего пользователя. Расширение распаковано в папку extension (кнопка \"Открыть папку\" откроет папку установки).\n\n"
-                        + "1. Откройте chrome://extensions и включите режим разработчика.\n"
-                        + "2. Нажмите \"Загрузить распакованное расширение\" и выберите папку extension.\n"
-                        + "3. Перезапустите браузер, Discord должен быть запущен.");
+                        + "3. Restart the browser and keep Discord running.";
             }
             else
             {
-                message = T(
-                    "Installation complete.\n\nThe companion is installed for the current user. Download the extension zip from the release and load it in chrome://extensions.",
-                    "Установка завершена.\n\nCompanion установлен для текущего пользователя. Скачайте архив расширения из релиза и загрузите его в chrome://extensions.");
+                message =
+                    "Installation complete.\n\n"
+                        + "The companion is installed for the current user. Download the extension zip from the release and load it in chrome://extensions.";
             }
-            MessageBox.Show(this, message, T("Installation complete", "Установка завершена"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            UiDialog.ShowInfo(this, "Installation complete", message);
         }
 
         private void StartUninstall()
@@ -367,15 +347,15 @@ namespace SoundCloudRpcSetup
             {
                 return;
             }
-            string question = T(
-                "Remove SoundCloud Discord RPC from this computer?\n\nThis deletes the companion files and registration. The browser extension must be removed manually on the extensions page.",
-                "Удалить SoundCloud Discord RPC с компьютера?\n\nБудут удалены файлы companion и регистрация. Расширение для браузера нужно удалить вручную на странице расширений.");
-            if (MessageBox.Show(this, question, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            string question =
+                "Remove SoundCloud Discord RPC from this computer?\n\n"
+                    + "This deletes the companion files and registration. The browser extension must be removed manually on the extensions page.";
+            if (!UiDialog.Confirm(this, Text, question))
             {
                 return;
             }
 
-            SetBusy(true, T("Uninstalling...", "Удаление..."));
+            SetBusy(true, "Uninstalling...");
             Thread thread = new Thread(delegate()
             {
                 Exception error = null;
@@ -395,29 +375,25 @@ namespace SoundCloudRpcSetup
 
         private void FinishUninstall(Exception error)
         {
-            SetBusy(false, T("Uninstalling...", "Удаление..."));
+            SetBusy(false, "Uninstalling...");
             progress.Value = 0;
             if (error != null)
             {
                 statusLabel.ForeColor = Failure;
-                statusLabel.Text = T("Uninstall failed.", "Ошибка удаления.");
+                statusLabel.Text = "Uninstall failed.";
                 UpdateButtons();
-                MessageBox.Show(this, error.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiDialog.ShowError(this, Text + " - Error", error.Message);
                 return;
             }
 
             statusLabel.ForeColor = Success;
-            statusLabel.Text = T("Uninstalled.", "Удалено.");
+            statusLabel.Text = "Uninstalled.";
             UpdateButtons();
             UpdateStepsText();
-            MessageBox.Show(
+            UiDialog.ShowInfo(
                 this,
-                T(
-                    "SoundCloud Discord RPC was removed from this computer.\n\nIf the extension is still loaded, remove it manually on chrome://extensions.",
-                    "SoundCloud Discord RPC удален с компьютера.\n\nЕсли расширение все еще загружено, удалите его вручную на chrome://extensions."),
-                T("Uninstall complete", "Удаление завершено"),
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+                "Uninstall complete",
+                "SoundCloud Discord RPC was removed from this computer.\n\nIf the extension is still loaded, remove it manually on chrome://extensions.");
         }
 
         private void Notify(Action callback)
@@ -447,7 +423,7 @@ namespace SoundCloudRpcSetup
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiDialog.ShowError(this, Text + " - Error", ex.Message);
             }
         }
 

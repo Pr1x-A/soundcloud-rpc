@@ -1,11 +1,9 @@
 using System;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security;
-using System.Windows.Forms;
 using Microsoft.Win32;
 
 namespace SoundCloudRpcSetup
@@ -14,17 +12,6 @@ namespace SoundCloudRpcSetup
     {
         public InstallerException(string message) : base(message)
         {
-        }
-    }
-
-    internal static class Texts
-    {
-        public static readonly bool Russian =
-            CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru";
-
-        public static string L(string english, string russian)
-        {
-            return Russian ? russian : english;
         }
     }
 
@@ -107,9 +94,7 @@ namespace SoundCloudRpcSetup
             }
             catch (Exception ex)
             {
-                throw new InstallerException(Texts.L(
-                    "Could not install SoundCloud Discord RPC.\n\n" + ex.Message,
-                    "Не удалось установить SoundCloud Discord RPC.\n\n" + ex.Message));
+                throw new InstallerException("Could not install SoundCloud Discord RPC.\n\n" + ex.Message);
             }
             finally
             {
@@ -144,11 +129,9 @@ namespace SoundCloudRpcSetup
             }
             catch (Exception ex)
             {
-                throw new InstallerException(Texts.L(
+                throw new InstallerException(
                     "The registration was removed, but some files could not be deleted. Close the browser and delete the folder %LOCALAPPDATA%\\SoundCloudDiscordRPC manually.\n\n"
-                        + ex.Message,
-                    "Регистрация удалена, но некоторые файлы удалить не удалось. Закройте браузер и удалите папку %LOCALAPPDATA%\\SoundCloudDiscordRPC вручную.\n\n"
-                        + ex.Message));
+                        + ex.Message);
             }
         }
 
@@ -183,11 +166,9 @@ namespace SoundCloudRpcSetup
             }
             catch (Exception ex)
             {
-                throw new InstallerException(Texts.L(
+                throw new InstallerException(
                     "Could not replace %LOCALAPPDATA%\\SoundCloudDiscordRPC\\soundcloud-rpc.exe. Close all browser windows and try again.\n\n"
-                        + ex.Message,
-                    "Не удалось заменить %LOCALAPPDATA%\\SoundCloudDiscordRPC\\soundcloud-rpc.exe. Закройте все окна браузера и повторите попытку.\n\n"
-                        + ex.Message));
+                        + ex.Message);
             }
         }
 
@@ -234,9 +215,8 @@ namespace SoundCloudRpcSetup
             }
             catch (Exception ex)
             {
-                throw new InstallerException(Texts.L(
-                    "The companion was copied, but the browser extension could not be extracted.\n\n" + ex.Message,
-                    "Companion скопирован, но расширение для браузера распаковать не удалось.\n\n" + ex.Message));
+                throw new InstallerException(
+                    "The companion was copied, but the browser extension could not be extracted.\n\n" + ex.Message);
             }
         }
 
@@ -263,15 +243,12 @@ namespace SoundCloudRpcSetup
                         catch (Exception)
                         {
                         }
-                        throw new InstallerException(Texts.L(
-                            "The companion did not finish in time.",
-                            "Companion не завершил работу вовремя."));
+                        throw new InstallerException("The companion did not finish in time.");
                     }
                     if (process.ExitCode != 0)
                     {
-                        throw new InstallerException(Texts.L(
-                            "Could not register the native messaging host. See %LOCALAPPDATA%\\SoundCloudDiscordRPC\\host.log for details.",
-                            "Не удалось зарегистрировать native messaging host. Подробности в %LOCALAPPDATA%\\SoundCloudDiscordRPC\\host.log."));
+                        throw new InstallerException(
+                            "Could not register the native messaging host. See %LOCALAPPDATA%\\SoundCloudDiscordRPC\\host.log for details.");
                     }
                 }
             }
@@ -281,9 +258,7 @@ namespace SoundCloudRpcSetup
             }
             catch (Exception ex)
             {
-                throw new InstallerException(Texts.L(
-                    "Could not start the companion.\n\n" + ex.Message,
-                    "Не удалось запустить companion.\n\n" + ex.Message));
+                throw new InstallerException("Could not start the companion.\n\n" + ex.Message);
             }
         }
 

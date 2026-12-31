@@ -13,6 +13,8 @@ namespace SoundCloudRpcSetup
 {
     internal static class Program
     {
+        private const string SetupTitle = "SoundCloud Discord RPC Setup";
+
         [STAThread]
         private static int Main(string[] args)
         {
@@ -29,7 +31,7 @@ namespace SoundCloudRpcSetup
                 {
                     if (!quiet)
                     {
-                        MessageBox.Show(ex.Message, Texts.L("SoundCloud Discord RPC Setup", "Установка SoundCloud Discord RPC"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        UiDialog.ShowError(null, SetupTitle + " - Error", ex.Message);
                     }
                     return 1;
                 }
@@ -46,7 +48,7 @@ namespace SoundCloudRpcSetup
                 {
                     if (!quiet)
                     {
-                        MessageBox.Show(ex.Message, Texts.L("SoundCloud Discord RPC Setup", "Установка SoundCloud Discord RPC"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        UiDialog.ShowError(null, SetupTitle + " - Error", ex.Message);
                     }
                     return 1;
                 }

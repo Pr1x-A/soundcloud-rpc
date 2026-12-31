@@ -46,7 +46,7 @@ Title parsing first looks for separator candidates with simple rules, then a sma
 #### Option 1: Download the release
 
 1. Download `SoundCloud-RPC-Setup.exe` from the [latest release](https://github.com/Pr1x-A/soundcloud-rpc/releases/latest).
-2. Run it and click Install. No administrator rights or console needed. The setup installs the companion to `%LOCALAPPDATA%\SoundCloudDiscordRPC` and unpacks the browser extension into the `extension` folder there.
+2. Run it and click Install. The setup window is in English. No administrator rights or console needed. The setup installs the companion to `%LOCALAPPDATA%\SoundCloudDiscordRPC` and unpacks the browser extension into the `extension` folder there.
 3. Open `chrome://extensions` (or `edge://extensions`), enable Developer mode, click "Load unpacked" and select the `extension` folder from the install folder.
 4. Restart the browser, start Discord and play a track on SoundCloud.
 
@@ -178,11 +178,11 @@ Discord:
 #### Вариант 1: скачать релиз
 
 1. Скачайте `SoundCloud-RPC-Setup.exe` со страницы [последнего релиза](https://github.com/Pr1x-A/soundcloud-rpc/releases/latest).
-2. Запустите его и нажмите "Установить". Права администратора и консоль не нужны. Установщик ставит companion в `%LOCALAPPDATA%\SoundCloudDiscordRPC` и распаковывает расширение для браузера в папку `extension` внутри папки установки.
+2. Запустите его и нажмите `Install`. Окно установщика на английском языке. Права администратора и консоль не нужны. Установщик ставит companion в `%LOCALAPPDATA%\SoundCloudDiscordRPC` и распаковывает расширение для браузера в папку `extension` внутри папки установки.
 3. Откройте `chrome://extensions` (или `edge://extensions`), включите режим разработчика, нажмите "Загрузить распакованное расширение" и выберите папку `extension` из папки установки.
 4. Перезапустите браузер, запустите Discord и включите трек на SoundCloud.
 
-Папку установки можно открыть кнопкой "Открыть папку" в окне установщика. Если удобнее использовать отдельные файлы, скачайте `soundcloud-rpc.exe`, выполните `.\soundcloud-rpc.exe --install` в PowerShell и загрузите расширение из `soundcloud-rpc-extension-v1.0.0.zip`.
+Папку установки можно открыть кнопкой `Open folder` в окне установщика. Если удобнее использовать отдельные файлы, скачайте `soundcloud-rpc.exe`, выполните `.\soundcloud-rpc.exe --install` в PowerShell и загрузите расширение из `soundcloud-rpc-extension-v1.0.0.zip`.
 
 ID расширения зафиксирован полем `key` в `extension/manifest.json` (`gbbbfhhkckcooibnhkliankhikholbib`) и совпадает с `allowed_origins` в манифесте хоста.
 
@@ -222,7 +222,7 @@ ID расширения зафиксирован полем `key` в `extension/
 
 | Проблема | Решение |
 | --- | --- |
-| `Specified native messaging host not found` | Запустите `SoundCloud-RPC-Setup.exe` и нажмите "Переустановить" или выполните `soundcloud-rpc.exe --install`, затем перезапустите браузер. Убедитесь, что расширение загружено из подходящего `extension/manifest.json`. |
+| `Specified native messaging host not found` | Запустите `SoundCloud-RPC-Setup.exe` и нажмите `Reinstall` или выполните `soundcloud-rpc.exe --install`, затем перезапустите браузер. Убедитесь, что расширение загружено из подходящего `extension/manifest.json`. |
 | `Invalid Client ID` в попапе | В `config.json` указан неверный `client_id`. Очистите поле, чтобы вернуться к встроенному приложению. |
 | Discord не запущен | Запустите десктопное приложение Discord. Веб-версия не дает доступа к Discord IPC. Companion переподключится сам. |
 | На паузе ничего не показывается | Проверьте `show_paused` в `config.json`. |
@@ -237,7 +237,7 @@ ID расширения зафиксирован полем `key` в `extension/
 
 ### Удаление
 
-Запустите `SoundCloud-RPC-Setup.exe` еще раз и нажмите "Удалить". Установщик удалит companion, его файлы и регистрацию native messaging host. Расширение нужно удалить вручную на странице `chrome://extensions`.
+Запустите `SoundCloud-RPC-Setup.exe` еще раз и нажмите `Uninstall`. Установщик удалит companion, его файлы и регистрацию native messaging host. Расширение нужно удалить вручную на странице `chrome://extensions`.
 
 Для командной строки доступна команда `.\SoundCloud-RPC-Setup.exe --uninstall --quiet`. Отдельная команда `.\soundcloud-rpc.exe --uninstall` удаляет только регистрацию и оставляет файлы в `%LOCALAPPDATA%\SoundCloudDiscordRPC`.
 
