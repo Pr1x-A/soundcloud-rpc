@@ -21,27 +21,23 @@ The extension reads the player state from SoundCloud and sends it to the compani
 - Low CPU and network usage: the activity updates on track change, pause/resume, seek and a 30 second heartbeat.
 - No network requests from the extension. Everything goes through native messaging and the local Discord IPC pipe.
 - Optional `config.json` for a custom Discord Application ID and toggles for paused state, progress bar and button.
-- One command installer for Chrome, Edge, Brave, Chromium and Yandex Browser.
+- GUI setup for the companion app: installs it for the current user and can also unpack the browser extension.
 
-### Track examples by region
+### Track title parsing
 
-Uploaders often put both the artist and the track name in a single SoundCloud title. The companion splits such titles and shows the track on the first line and the artist on the second line.
+Uploaders often put both the artist and the track name in a single SoundCloud title. The companion splits titles in the `Artist - Track` format and shows the track and the artist separately.
 
-<details>
-<summary><b>Show examples</b></summary>
+Example:
 
-| Region | SoundCloud title | Uploader | Discord shows (title / artist) |
-| --- | --- | --- | --- |
-| US / global | `The Weeknd - Blinding Lights` | The Weeknd | Blinding Lights / The Weeknd |
-| US / global | `Linkin Park - In the End` | Linkin Park | In the End / Linkin Park |
-| Australia | `AC / DC - Back in Black` | AC/DC | Back in Black / AC / DC |
-| Russia / CIS | `Где Фантом? - Старик` | жаворонок кишок | Старик / Где Фантом? |
-| Russia / CIS | `MiyaGi & Andy Panda - Utopia` | MiyaGi | Utopia / MiyaGi & Andy Panda |
-| Russia / CIS | `Каспийский Груз - Тает лёд` | Каспийский Груз | Тает лёд / Каспийский Груз |
+```text
+SoundCloud:
+ECORADIOCHILE
+The Beatles - And I Love Her
 
-A plain track name is left as is: `Я не буду спать` by `Автоспорт` stays `Я не буду спать` / `Автоспорт`.
-
-</details>
+Discord:
+And I Love Her
+The Beatles
+```
 
 Title parsing first looks for separator candidates with simple rules, then a small model (12 features, 6 hidden units) scores each candidate. The model weights live in `host/src/title_parse.rs`. To retrain and print new weights, run `node tools/train_title_split_nn.mjs`.
 
@@ -49,17 +45,12 @@ Title parsing first looks for separator candidates with simple rules, then a sma
 
 #### Option 1: Download the release
 
-1. Download `soundcloud-rpc.exe` from the [latest release](https://github.com/Pr1x-A/soundcloud-rpc/releases/latest).
-2. Open PowerShell in the download folder and run:
+1. Download `SoundCloud-RPC-Setup.exe` from the [latest release](https://github.com/Pr1x-A/soundcloud-rpc/releases/latest).
+2. Run it and click Install. No administrator rights or console needed. The setup installs the companion to `%LOCALAPPDATA%\SoundCloudDiscordRPC` and unpacks the browser extension into the `extension` folder there.
+3. Open `chrome://extensions` (or `edge://extensions`), enable Developer mode, click "Load unpacked" and select the `extension` folder from the install folder.
+4. Restart the browser, start Discord and play a track on SoundCloud.
 
-   ```powershell
-   .\soundcloud-rpc.exe --install
-   ```
-
-   The installer copies the app to `%LOCALAPPDATA%\SoundCloudDiscordRPC`, creates a `config.json` template and registers the native messaging host for Chromium based browsers.
-3. Download `soundcloud-rpc-extension-v1.0.0.zip` from the same release and unzip it, or use the `extension` folder from this repository.
-4. Open `chrome://extensions` (or `edge://extensions`), enable Developer mode, click "Load unpacked" and select the `extension` folder.
-5. Restart the browser, start Discord and play a track on SoundCloud.
+The install folder can be opened with the "Open folder" button in the setup window. If you prefer the standalone files, download `soundcloud-rpc.exe`, run `.\soundcloud-rpc.exe --install` in PowerShell and load the extension from `soundcloud-rpc-extension-v1.0.0.zip`.
 
 The extension ID is fixed by the `key` field in `extension/manifest.json` (`gbbbfhhkckcooibnhkliankhikholbib`) and matches `allowed_origins` in the host manifest.
 
@@ -99,7 +90,7 @@ The config is reloaded on every connection to Discord. If the companion is alrea
 
 | Problem | Fix |
 | --- | --- |
-| `Specified native messaging host not found` | Run `soundcloud-rpc.exe --install`, then restart the browser. Make sure the extension is loaded from the matching `extension/manifest.json`. |
+| `Specified native messaging host not found` | Run `SoundCloud-RPC-Setup.exe` and click Reinstall, or run `soundcloud-rpc.exe --install`, then restart the browser. Make sure the extension is loaded from the matching `extension/manifest.json`. |
 | `Invalid Client ID` in the popup | The custom `client_id` in `config.json` is invalid. Clear it to use the built in application. |
 | Discord is not running | Start the desktop Discord app. The web version does not expose Discord IPC. The companion reconnects automatically. |
 | Nothing is shown while paused | Check `show_paused` in `config.json`. |
@@ -114,24 +105,23 @@ Useful flags and environment variables:
 
 ### Uninstall
 
-```powershell
-.\soundcloud-rpc.exe --uninstall
-```
+Run `SoundCloud-RPC-Setup.exe` again and click Uninstall. This removes the companion, its files and the native messaging registration. Remove the extension manually on `chrome://extensions`.
 
-This removes the registry entries and the host manifest. The `%LOCALAPPDATA%\SoundCloudDiscordRPC` folder (config, log and exe) stays in place and can be deleted manually after closing the browser. Remove the extension from `chrome://extensions`.
+For command line use, run `.\SoundCloud-RPC-Setup.exe --uninstall --quiet`. The standalone `.\soundcloud-rpc.exe --uninstall` only removes the registration and keeps the files in `%LOCALAPPDATA%\SoundCloudDiscordRPC`.
 
 ### Build from source
 
-Requirements: Windows and Rust (edition 2021).
+Requirements: Windows, Rust (edition 2021) and .NET Framework 4 (the C# compiler is included in Windows).
 
 ```powershell
 git clone https://github.com/Pr1x-A/soundcloud-rpc.git
 cd soundcloud-rpc\host
 cargo build --release
 copy target\release\soundcloud-rpc.exe ..\dist\soundcloud-rpc.exe
+powershell -ExecutionPolicy Bypass -File ..\installer\build.ps1
 ```
 
-The extension has no build step: load the `extension` folder directly. The companion uses Windows named pipes and overlapped I/O, so it only builds and runs on Windows.
+The extension has no build step: load the `extension` folder directly. The companion uses Windows named pipes and overlapped I/O, so it only builds and runs on Windows. The installer script packages `dist\soundcloud-rpc.exe` and the `extension` folder into `dist\SoundCloud-RPC-Setup.exe`.
 
 ### Tests
 
@@ -146,8 +136,10 @@ cargo test
 | --- | --- |
 | `extension/` | Manifest V3 extension: `bridge.js`, `content.js`, `background.js` and the popup |
 | `host/` | Rust companion app (only dependency: `serde_json`) |
+| `installer/` | C# WinForms setup wizard and its build script |
 | `tools/train_title_split_nn.mjs` | Offline training script for the title parsing model |
-| `dist/soundcloud-rpc.exe` | Release binary for Windows x64 |
+| `dist/soundcloud-rpc.exe` | Companion binary for Windows x64 |
+| `dist/SoundCloud-RPC-Setup.exe` | GUI installer for Windows x64 |
 
 </details>
 
@@ -161,27 +153,23 @@ cargo test
 - Низкая нагрузка на CPU и сеть: активность обновляется при смене трека, паузе и возобновлении, перемотке и раз в 30 секунд.
 - Расширение не делает сетевых запросов. Вся связь идет через native messaging и локальный IPC-пайп Discord.
 - Необязательный `config.json` для своего Discord Application ID и переключателей паузы, прогресс-бара и кнопки.
-- Установщик одной командой для Chrome, Edge, Brave, Chromium и Yandex Browser.
+- GUI-установщик companion-приложения: ставит его для текущего пользователя и может распаковать расширение для браузера.
 
-### Примеры треков по регионам
+### Разбор названий треков
 
-Загрузчики часто пишут исполнителя и название трека в одну строку. Companion разделяет такое название и показывает трек в первой строке, а исполнителя во второй.
+Загрузчики часто пишут исполнителя и название трека в одну строку. Companion разделяет названия вида `Исполнитель - Трек` и показывает трек и исполнителя отдельно.
 
-<details>
-<summary><b>Показать примеры</b></summary>
+Пример:
 
-| Регион | Название в SoundCloud | Загрузчик | Discord показывает (трек / исполнитель) |
-| --- | --- | --- | --- |
-| Россия / СНГ | `Где Фантом? - Старик` | жаворонок кишок | Старик / Где Фантом? |
-| Россия / СНГ | `MiyaGi & Andy Panda - Utopia` | MiyaGi | Utopia / MiyaGi & Andy Panda |
-| Россия / СНГ | `Каспийский Груз - Тает лёд` | Каспийский Груз | Тает лёд / Каспийский Груз |
-| США / мир | `The Weeknd - Blinding Lights` | The Weeknd | Blinding Lights / The Weeknd |
-| США / мир | `Linkin Park - In the End` | Linkin Park | In the End / Linkin Park |
-| Австралия | `AC / DC - Back in Black` | AC/DC | Back in Black / AC / DC |
+```text
+SoundCloud:
+dsh.dv
+Дайте танк (!) - утро
 
-Если в названии нет разделителя, все остается как есть: `Я не буду спать` от `Автоспорт` так и показывается как `Я не буду спать` / `Автоспорт`.
-
-</details>
+Discord:
+утро
+Дайте танк (!)
+```
 
 Сначала простые правила находят кандидатов на разделитель, затем небольшая модель (12 признаков, 6 скрытых нейронов) оценивает каждого кандидата. Веса лежат в `host/src/title_parse.rs`. Переобучить модель и вывести новые веса: `node tools/train_title_split_nn.mjs`.
 
@@ -189,17 +177,12 @@ cargo test
 
 #### Вариант 1: скачать релиз
 
-1. Скачайте `soundcloud-rpc.exe` со страницы [последнего релиза](https://github.com/Pr1x-A/soundcloud-rpc/releases/latest).
-2. Откройте PowerShell в папке загрузки и выполните:
+1. Скачайте `SoundCloud-RPC-Setup.exe` со страницы [последнего релиза](https://github.com/Pr1x-A/soundcloud-rpc/releases/latest).
+2. Запустите его и нажмите "Установить". Права администратора и консоль не нужны. Установщик ставит companion в `%LOCALAPPDATA%\SoundCloudDiscordRPC` и распаковывает расширение для браузера в папку `extension` внутри папки установки.
+3. Откройте `chrome://extensions` (или `edge://extensions`), включите режим разработчика, нажмите "Загрузить распакованное расширение" и выберите папку `extension` из папки установки.
+4. Перезапустите браузер, запустите Discord и включите трек на SoundCloud.
 
-   ```powershell
-   .\soundcloud-rpc.exe --install
-   ```
-
-   Установщик копирует программу в `%LOCALAPPDATA%\SoundCloudDiscordRPC`, создает шаблон `config.json` и регистрирует native messaging host для браузеров на Chromium.
-3. Скачайте `soundcloud-rpc-extension-v1.0.0.zip` из того же релиза и распакуйте его, либо используйте папку `extension` из репозитория.
-4. Откройте `chrome://extensions` (или `edge://extensions`), включите режим разработчика, нажмите "Загрузить распакованное расширение" и выберите папку `extension`.
-5. Перезапустите браузер, запустите Discord и включите трек на SoundCloud.
+Папку установки можно открыть кнопкой "Открыть папку" в окне установщика. Если удобнее использовать отдельные файлы, скачайте `soundcloud-rpc.exe`, выполните `.\soundcloud-rpc.exe --install` в PowerShell и загрузите расширение из `soundcloud-rpc-extension-v1.0.0.zip`.
 
 ID расширения зафиксирован полем `key` в `extension/manifest.json` (`gbbbfhhkckcooibnhkliankhikholbib`) и совпадает с `allowed_origins` в манифесте хоста.
 
@@ -239,7 +222,7 @@ ID расширения зафиксирован полем `key` в `extension/
 
 | Проблема | Решение |
 | --- | --- |
-| `Specified native messaging host not found` | Выполните `soundcloud-rpc.exe --install` и перезапустите браузер. Убедитесь, что расширение загружено из подходящего `extension/manifest.json`. |
+| `Specified native messaging host not found` | Запустите `SoundCloud-RPC-Setup.exe` и нажмите "Переустановить" или выполните `soundcloud-rpc.exe --install`, затем перезапустите браузер. Убедитесь, что расширение загружено из подходящего `extension/manifest.json`. |
 | `Invalid Client ID` в попапе | В `config.json` указан неверный `client_id`. Очистите поле, чтобы вернуться к встроенному приложению. |
 | Discord не запущен | Запустите десктопное приложение Discord. Веб-версия не дает доступа к Discord IPC. Companion переподключится сам. |
 | На паузе ничего не показывается | Проверьте `show_paused` в `config.json`. |
@@ -254,24 +237,23 @@ ID расширения зафиксирован полем `key` в `extension/
 
 ### Удаление
 
-```powershell
-.\soundcloud-rpc.exe --uninstall
-```
+Запустите `SoundCloud-RPC-Setup.exe` еще раз и нажмите "Удалить". Установщик удалит companion, его файлы и регистрацию native messaging host. Расширение нужно удалить вручную на странице `chrome://extensions`.
 
-Команда удаляет записи в реестре и манифест хоста. Папка `%LOCALAPPDATA%\SoundCloudDiscordRPC` (конфиг, лог и exe) остается на месте, ее можно удалить вручную после закрытия браузера. Расширение удаляется на странице `chrome://extensions`.
+Для командной строки доступна команда `.\SoundCloud-RPC-Setup.exe --uninstall --quiet`. Отдельная команда `.\soundcloud-rpc.exe --uninstall` удаляет только регистрацию и оставляет файлы в `%LOCALAPPDATA%\SoundCloudDiscordRPC`.
 
 ### Сборка из исходников
 
-Нужны Windows и Rust (edition 2021).
+Нужны Windows, Rust (edition 2021) и .NET Framework 4 (компилятор C# уже входит в Windows).
 
 ```powershell
 git clone https://github.com/Pr1x-A/soundcloud-rpc.git
 cd soundcloud-rpc\host
 cargo build --release
 copy target\release\soundcloud-rpc.exe ..\dist\soundcloud-rpc.exe
+powershell -ExecutionPolicy Bypass -File ..\installer\build.ps1
 ```
 
-Расширение собирать не нужно: папка `extension` загружается как есть. Companion использует именованные пайпы Windows и overlapped I/O, поэтому собирается и работает только на Windows.
+Расширение собирать не нужно: папка `extension` загружается как есть. Companion использует именованные пайпы Windows и overlapped I/O, поэтому собирается и работает только на Windows. Скрипт сборки установщика упаковывает `dist\soundcloud-rpc.exe` и папку `extension` в `dist\SoundCloud-RPC-Setup.exe`.
 
 ### Тесты
 
@@ -286,7 +268,9 @@ cargo test
 | --- | --- |
 | `extension/` | Расширение Manifest V3: `bridge.js`, `content.js`, `background.js` и попап |
 | `host/` | Rust-companion (единственная зависимость: `serde_json`) |
+| `installer/` | GUI-установщик на C# WinForms и скрипт его сборки |
 | `tools/train_title_split_nn.mjs` | Скрипт обучения модели разбора названий |
-| `dist/soundcloud-rpc.exe` | Release-бинарник для Windows x64 |
+| `dist/soundcloud-rpc.exe` | Companion для Windows x64 |
+| `dist/SoundCloud-RPC-Setup.exe` | GUI-установщик для Windows x64 |
 
 </details>
